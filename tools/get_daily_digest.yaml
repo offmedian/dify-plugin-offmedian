@@ -1,0 +1,26 @@
+identity:
+  name: get_daily_digest
+  author: offmedian
+  label:
+    en_US: Get Daily Signal Digest
+    zh_Hans: 获取每日信号摘要
+description:
+  human:
+    en_US: Get OffMedian's compiled daily bilingual X signal digest issue by UTC date or the latest published issue.
+    zh_Hans: 获取指定 UTC 日期或最新一期的 OffMedian 双语 X 每日信号摘要。
+  llm: Get OffMedian's compiled daily bilingual signal digest issue via GET /api/v1/daily.
+parameters:
+- name: date
+  type: string
+  required: false
+  label:
+    en_US: Date (YYYY-MM-DD)
+    zh_Hans: 日期（YYYY-MM-DD，可选）
+  human_description:
+    en_US: Optional UTC date in YYYY-MM-DD format. Omit for the latest issue.
+    zh_Hans: 可选 UTC 日期（YYYY-MM-DD 格式），留空返回最新一期。
+  form: llm
+  llm_description: Optional UTC date in YYYY-MM-DD format.
+extra:
+  python:
+    source: tools/get_daily_digest.py

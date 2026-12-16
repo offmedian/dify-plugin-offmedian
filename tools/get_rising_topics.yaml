@@ -1,0 +1,70 @@
+identity:
+  name: get_rising_topics
+  author: offmedian
+  label:
+    en_US: Get Rising Topics & Signal Lag
+    zh_Hans: 获取上升话题与信号差
+description:
+  human:
+    en_US: Fetch rising and AI-synthesized topic clusters, domain/sub-sector/product mindshare, EN-to-ZH signal lag, and format benchmarks.
+    zh_Hans: 获取上升与 AI 聚合话题簇、领域/子赛道/产品心智占比、英文到中文信号差及内容形式基准。
+  llm: Fetch rising topic clusters, mindshare, EN-to-ZH signal lag, and format benchmarks via GET /api/v1/topics.
+parameters:
+- name: window
+  type: select
+  required: false
+  default: 7d
+  options:
+  - value: 24h
+    label: { en_US: 24 Hours, zh_Hans: 24 小时 }
+  - value: 7d
+    label: { en_US: 7 Days, zh_Hans: 7 天 }
+  - value: 30d
+    label: { en_US: 30 Days (Pro), zh_Hans: 30 天（Pro） }
+  label:
+    en_US: Time Window
+    zh_Hans: 时间窗口
+  human_description:
+    en_US: 24h or 7d on Free; 30d requires Pro.
+    zh_Hans: 免费版支持 24h/7d，30d 需 Pro。
+  form: form
+- name: domain
+  type: select
+  required: false
+  default: all
+  options:
+  - value: all
+    label: { en_US: All, zh_Hans: 全部 }
+  - value: ai
+    label: { en_US: AI, zh_Hans: AI }
+  - value: tech
+    label: { en_US: Tech, zh_Hans: 技术 }
+  - value: indie
+    label: { en_US: Indie, zh_Hans: 独立开发 }
+  - value: growth
+    label: { en_US: Growth, zh_Hans: 增长 }
+  - value: finance
+    label: { en_US: Finance, zh_Hans: 金融 }
+  - value: web3
+    label: { en_US: Web3, zh_Hans: Web3 }
+  label:
+    en_US: Domain
+    zh_Hans: 领域
+  human_description:
+    en_US: Domain filter (all, ai, tech, indie, growth, finance, web3).
+    zh_Hans: 领域筛选（all, ai, tech, indie, growth, finance, web3）。
+  form: llm
+  llm_description: Domain filter one of all, ai, tech, indie, growth, finance, web3.
+- name: sub_domain
+  type: string
+  required: false
+  label:
+    en_US: Sub-Domain
+    zh_Hans: 子赛道（可选）
+  human_description:
+    en_US: Optional sub-sector slug (e.g. ai-coding, ai-models, tech-cloud-db).
+    zh_Hans: 可选子赛道标识（例如 ai-coding、ai-models、tech-cloud-db）。
+  form: form
+extra:
+  python:
+    source: tools/get_rising_topics.py

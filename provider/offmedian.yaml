@@ -1,0 +1,36 @@
+identity:
+  author: offmedian
+  name: offmedian
+  label:
+    en_US: OffMedian
+    zh_Hans: OffMedian
+  description:
+    en_US: Bilingual X (Twitter) outlier radar, rising topic clusters, EN-to-ZH signal lag, 9-dimensional creator profiles, and daily signal digests.
+    zh_Hans: 双语 X 爆款帖文雷达、上升话题簇、英文到中文信号差、九维创作者档案与每日信号摘要。
+  icon: icon.svg
+  tags:
+    - search
+    - utilities
+credentials_for_provider:
+  offmedian_api_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: OffMedian API Key
+      zh_Hans: OffMedian API 密钥
+    placeholder:
+      en_US: om_live_...
+      zh_Hans: om_live_...
+    help:
+      en_US: Sign in at offmedian.com/agent to generate a personal API key (om_live_...).
+      zh_Hans: 在 offmedian.com/agent 登录后创建个人 API 密钥（om_live_...）。
+    url: https://offmedian.com/agent
+tools:
+  - tools/get_hot_posts.yaml
+  - tools/get_rising_topics.yaml
+  - tools/search_creators.yaml
+  - tools/get_creator_profile.yaml
+  - tools/get_daily_digest.yaml
+extra:
+  python:
+    source: provider/offmedian.py

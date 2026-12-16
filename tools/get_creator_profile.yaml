@@ -1,0 +1,26 @@
+identity:
+  name: get_creator_profile
+  author: offmedian
+  label:
+    en_US: Get Creator Profile
+    zh_Hans: 获取创作者档案
+description:
+  human:
+    en_US: Retrieve a creator's full profile, 9-dimensional tags, EarlyLore shipped product portfolio, AI dossier, growth curve, and top outlier hits.
+    zh_Hans: 获取指定 X 创作者的完整档案、九维标签、EarlyLore 已发布产品组合、AI 档案、增长曲线与高异常值代表帖。
+  llm: Retrieve an individual X creator's profile, 9-dimensional tags, EarlyLore portfolio, AI dossier, and top hits via GET /api/v1/creators/{handle}.
+parameters:
+- name: handle
+  type: string
+  required: true
+  label:
+    en_US: Creator Handle
+    zh_Hans: 创作者 Handle
+  human_description:
+    en_US: Public X handle with or without leading @ (e.g. levelsio).
+    zh_Hans: 公开 X 用户名（可带或不带 @，例如 levelsio）。
+  form: llm
+  llm_description: Public X creator handle without @, e.g. levelsio.
+extra:
+  python:
+    source: tools/get_creator_profile.py

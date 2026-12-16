@@ -1,0 +1,143 @@
+identity:
+  name: search_creators
+  author: offmedian
+  label:
+    en_US: Search X Creators
+    zh_Hans: 搜索 X 创作者
+description:
+  human:
+    en_US: Search and rank tracked public X creators by domain, language, tier, 9-dimensional tags, and reach efficiency.
+    zh_Hans: 按领域、语言、量级、九维标签与传播效率搜索并排序追踪中的公开 X 创作者。
+  llm: Search and rank tracked public X creators via GET /api/v1/creators.
+parameters:
+- name: domain
+  type: select
+  required: false
+  default: all
+  options:
+  - value: all
+    label: { en_US: All, zh_Hans: 全部 }
+  - value: ai
+    label: { en_US: AI, zh_Hans: AI }
+  - value: tech
+    label: { en_US: Tech, zh_Hans: 技术 }
+  - value: indie
+    label: { en_US: Indie, zh_Hans: 独立开发 }
+  - value: growth
+    label: { en_US: Growth, zh_Hans: 增长 }
+  - value: finance
+    label: { en_US: Finance, zh_Hans: 金融 }
+  - value: web3
+    label: { en_US: Web3, zh_Hans: Web3 }
+  label:
+    en_US: Domain
+    zh_Hans: 领域
+  human_description:
+    en_US: Primary domain filter.
+    zh_Hans: 领域筛选。
+  form: llm
+  llm_description: Domain filter one of all, ai, tech, indie, growth, finance, web3.
+- name: sort
+  type: select
+  required: false
+  default: efficiency
+  options:
+  - value: efficiency
+    label: { en_US: Efficiency, zh_Hans: 传播效率 }
+  - value: growthRate7d
+    label: { en_US: 7d Growth Rate, zh_Hans: 7 日增长率 }
+  - value: growth7d
+    label: { en_US: 7d Follower Growth, zh_Hans: 7 日涨粉 }
+  - value: breakoutHits
+    label: { en_US: Breakout Hits, zh_Hans: 爆款数 }
+  - value: medianViews
+    label: { en_US: Median Views, zh_Hans: 中位曝光 }
+  - value: bookmarkRate
+    label: { en_US: Bookmark Rate, zh_Hans: 收藏率 }
+  - value: followers
+    label: { en_US: Followers, zh_Hans: 粉丝数 }
+  label:
+    en_US: Sort
+    zh_Hans: 排序
+  human_description:
+    en_US: Ranking metric for creators.
+    zh_Hans: 创作者排序指标。
+  form: form
+- name: lang
+  type: select
+  required: false
+  default: all
+  options:
+  - value: all
+    label: { en_US: All, zh_Hans: 全部 }
+  - value: en
+    label: { en_US: English, zh_Hans: 英文 }
+  - value: zh
+    label: { en_US: Chinese, zh_Hans: 中文 }
+  - value: ja
+    label: { en_US: Japanese, zh_Hans: 日文 }
+  - value: ko
+    label: { en_US: Korean, zh_Hans: 韩文 }
+  label:
+    en_US: Language
+    zh_Hans: 语言
+  human_description:
+    en_US: Filter creators by primary X content language.
+    zh_Hans: 按创作者主要发帖语言筛选。
+  form: form
+- name: tier
+  type: select
+  required: false
+  default: all
+  options:
+  - value: all
+    label: { en_US: All, zh_Hans: 全部 }
+  - value: rising
+    label: { en_US: Rising, zh_Hans: 新锐 }
+  - value: core
+    label: { en_US: Core, zh_Hans: 核心 }
+  - value: flagship
+    label: { en_US: Flagship, zh_Hans: 旗舰 }
+  - value: mega
+    label: { en_US: Mega, zh_Hans: 头部百万粉 }
+  label:
+    en_US: Tier
+    zh_Hans: 量级
+  human_description:
+    en_US: Follower tier filter.
+    zh_Hans: 创作者粉丝量级筛选。
+  form: form
+- name: tag
+  type: string
+  required: false
+  label:
+    en_US: Tag
+    zh_Hans: 标签（可选）
+  human_description:
+    en_US: Optional 9-dimensional KOL tag slug or dimension:slug filter.
+    zh_Hans: 可选九维标签 slug 或 dimension:slug 过滤。
+  form: form
+- name: q
+  type: string
+  required: false
+  label:
+    en_US: Search Query
+    zh_Hans: 搜索关键词
+  human_description:
+    en_US: Keyword search across creator handles, names, bios, and products.
+    zh_Hans: 搜索创作者用户名、昵称、简介或关联产品。
+  form: llm
+  llm_description: Keyword query to search tracked X creators.
+- name: limit
+  type: number
+  required: false
+  label:
+    en_US: Limit
+    zh_Hans: 返回条数
+  human_description:
+    en_US: Number of creators to return (1-10 on Free, 1-50 on Pro, 1-200 on Enterprise).
+    zh_Hans: 返回创作者数量（免费版 1-10，Pro 1-50，Enterprise 1-200）。
+  form: form
+extra:
+  python:
+    source: tools/search_creators.py

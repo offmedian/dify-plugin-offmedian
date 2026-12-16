@@ -1,0 +1,141 @@
+identity:
+  name: get_hot_posts
+  author: offmedian
+  label:
+    en_US: Get Hot X Posts
+    zh_Hans: 获取 X 爆款帖文
+description:
+  human:
+    en_US: Fetch curated high-outlier X posts and self-reply threads filtered by window, domain, sub-domain, sort order, language, or keyword.
+    zh_Hans: 按时间窗口、领域、子赛道、排序方式、语言或关键词筛选高异常值 X 爆款帖文与长串。
+  llm: List curated high-signal X posts and self-reply threads via GET /api/v1/hot-posts.
+parameters:
+- name: window
+  type: select
+  required: false
+  default: 24h
+  options:
+  - value: 24h
+    label:
+      en_US: 24 Hours
+      zh_Hans: 24 小时
+  - value: 7d
+    label:
+      en_US: 7 Days
+      zh_Hans: 7 天
+  - value: 30d
+    label:
+      en_US: 30 Days (Pro)
+      zh_Hans: 30 天（Pro）
+  label:
+    en_US: Time Window
+    zh_Hans: 时间窗口
+  human_description:
+    en_US: 24h or 7d on Free; 30d requires Pro.
+    zh_Hans: 免费版支持 24h/7d，30d 需 Pro。
+  form: form
+- name: domain
+  type: select
+  required: false
+  default: all
+  options:
+  - value: all
+    label: { en_US: All, zh_Hans: 全部 }
+  - value: ai
+    label: { en_US: AI, zh_Hans: AI }
+  - value: tech
+    label: { en_US: Tech, zh_Hans: 技术 }
+  - value: indie
+    label: { en_US: Indie, zh_Hans: 独立开发 }
+  - value: growth
+    label: { en_US: Growth, zh_Hans: 增长 }
+  - value: finance
+    label: { en_US: Finance, zh_Hans: 金融 }
+  - value: web3
+    label: { en_US: Web3, zh_Hans: Web3 }
+  label:
+    en_US: Domain
+    zh_Hans: 领域
+  human_description:
+    en_US: Primary domain filter (all, ai, tech, indie, growth, finance, web3).
+    zh_Hans: 领域筛选（all, ai, tech, indie, growth, finance, web3）。
+  form: llm
+  llm_description: Domain filter one of all, ai, tech, indie, growth, finance, web3.
+- name: sort
+  type: select
+  required: false
+  default: hot
+  options:
+  - value: hot
+    label: { en_US: Hot Score, zh_Hans: 综合热度 }
+  - value: outlier
+    label: { en_US: Outlier Multiplier, zh_Hans: 异常倍数 }
+  - value: velocity
+    label: { en_US: Velocity, zh_Hans: 增速 }
+  - value: bookmarkRate
+    label: { en_US: Bookmark Rate, zh_Hans: 收藏率 }
+  - value: latest
+    label: { en_US: Latest, zh_Hans: 最新 }
+  label:
+    en_US: Sort
+    zh_Hans: 排序
+  human_description:
+    en_US: Sort order for returned posts.
+    zh_Hans: 帖文排序方式。
+  form: form
+- name: lang
+  type: select
+  required: false
+  default: all
+  options:
+  - value: all
+    label: { en_US: All, zh_Hans: 全部 }
+  - value: en
+    label: { en_US: English, zh_Hans: 英文 }
+  - value: zh
+    label: { en_US: Chinese, zh_Hans: 中文 }
+  - value: ja
+    label: { en_US: Japanese, zh_Hans: 日文 }
+  - value: ko
+    label: { en_US: Korean, zh_Hans: 韩文 }
+  label:
+    en_US: Language
+    zh_Hans: 内容语言
+  human_description:
+    en_US: Filter by X post language.
+    zh_Hans: 按 X 原帖语言筛选。
+  form: form
+- name: sub_domain
+  type: string
+  required: false
+  label:
+    en_US: Sub-Domain
+    zh_Hans: 子赛道（可选）
+  human_description:
+    en_US: Optional sub-sector slug such as ai-coding, ai-models, tech-web-dev, indie-saas-mrr.
+    zh_Hans: 可选子赛道标识，例如 ai-coding、ai-models、tech-web-dev。
+  form: form
+- name: q
+  type: string
+  required: false
+  label:
+    en_US: Search Query
+    zh_Hans: 搜索关键词
+  human_description:
+    en_US: Optional keyword filter across post text and summaries.
+    zh_Hans: 可选关键词搜索。
+  form: llm
+  llm_description: Optional keyword search query.
+- name: limit
+  type: number
+  required: false
+  label:
+    en_US: Limit
+    zh_Hans: 返回条数
+  human_description:
+    en_US: Number of posts to return (1-10 on Free, 1-50 on Pro, 1-100 on Enterprise).
+    zh_Hans: 返回帖文数量（免费版 1-10，Pro 1-50，Enterprise 1-100）。
+  form: form
+extra:
+  python:
+    source: tools/get_hot_posts.py
