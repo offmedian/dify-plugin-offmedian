@@ -11,15 +11,44 @@ API_BASE_URL = "https://offmedian.com/api/v1"
 REQUEST_TIMEOUT = 30
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 HANDLE_RE = re.compile(r"^[A-Za-z0-9_]{1,30}$")
+PRINTABLE_KEY_RE = re.compile(r"^[\x21-\x7E]+$")
+INVALID_KEY_MSG = (
+    "Invalid OffMedian API key format (must not contain whitespace or control characters)."
+)
+BEARER_RE = re.compile(r"Bearer\s+[^\s\"']+", re.IGNORECASE)
+OM_TOKEN_RE = re.compile(r"om_live_[A-Za-z0-9_-]+")
 
 
 class OffMedianAPIError(Exception):
     """Raised when the OffMedian API returns an error or cannot be reached."""
 
 
+def sanitize_error_text(text: str, api_key: str = "") -> str:
+    """Strip credential fragments and Bearer tokens from error messages."""
+    out = text
+    if api_key:
+        for part in [api_key, *api_key.split()]:
+            if len(part) >= 4:
+                out = out.replace(part, "[REDACTED]")
+    out = BEARER_RE.sub("Bearer [REDACTED]", out)
+    out = OM_TOKEN_RE.sub("[REDACTED]", out)
+    return out
+
+
+def validate_key_format(api_key: Any) -> str:
+    """Validate API key before header construction without echoing it."""
+    raw = str(api_key or "")
+    if not raw:
+        raise OffMedianAPIError("OffMedian API key is missing.")
+    if not PRINTABLE_KEY_RE.match(raw):
+        raise OffMedianAPIError(INVALID_KEY_MSG)
+    return raw
+
+
 def _headers(api_key: str) -> dict[str, str]:
+    validated = validate_key_format(api_key)
     return {
-        "Authorization": f"Bearer {api_key.strip()}",
+        "Authorization": f"Bearer {validated}",
         "Accept": "application/json",
         "User-Agent": "dify-plugin-offmedian/0.1.0",
     }
@@ -33,19 +62,20 @@ def _request_json(
     params: dict[str, str] | None = None,
     timeout: int = REQUEST_TIMEOUT,
 ) -> dict[str, Any]:
-    if not api_key or not api_key.strip():
-        raise OffMedianAPIError("OffMedian API key is missing.")
+    validated_key = validate_key_format(api_key)
     url = f"{API_BASE_URL}{path}"
     try:
         response = requests.request(
             method,
             url,
             params=params,
-            headers=_headers(api_key),
+            headers=_headers(validated_key),
             timeout=timeout,
         )
     except requests.RequestException as exc:
-        raise OffMedianAPIError(f"Request to OffMedian failed: {exc}") from exc
+        raise OffMedianAPIError(
+            f"OffMedian request error ({type(exc).__name__})."
+        ) from exc
 
     try:
         payload: Any = response.json()
@@ -65,7 +95,8 @@ def _request_json(
         )
         code = err.get("code")
         prefix = f"{code}: " if isinstance(code, str) and code else ""
-        raise OffMedianAPIError(f"OffMedian API error ({response.status_code}): {prefix}{msg}")
+        safe_msg = sanitize_error_text(f"{prefix}{msg}", validated_key)
+        raise OffMedianAPIError(f"OffMedian API error ({response.status_code}): {safe_msg}")
 
     return payload
 
@@ -125,7 +156,7 @@ def run_json_tool(
         data = _request_json(method, api_key, path, params=params)
         yield tool.create_json_message(data)
     except OffMedianAPIError as exc:
-        yield tool.create_text_message(str(exc))
+        yield tool.create_text_message(sanitize_error_text(str(exc), api_key))
 
 
 def creator_path(handle: str) -> str:
