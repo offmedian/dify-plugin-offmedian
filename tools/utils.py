@@ -80,10 +80,14 @@ def _request_json(
     try:
         payload: Any = response.json()
     except ValueError:
-        payload = {"message": response.text[:300]}
+        raise OffMedianAPIError(
+            f"Unexpected non-JSON response (HTTP {response.status_code}) from OffMedian API."
+        ) from None
 
     if not isinstance(payload, dict):
-        payload = {"data": payload}
+        raise OffMedianAPIError(
+            f"Unexpected JSON payload type (HTTP {response.status_code}) from OffMedian API."
+        )
 
     if response.status_code >= 400:
         err = payload.get("error") if isinstance(payload.get("error"), dict) else {}
@@ -97,6 +101,18 @@ def _request_json(
         prefix = f"{code}: " if isinstance(code, str) and code else ""
         safe_msg = sanitize_error_text(f"{prefix}{msg}", validated_key)
         raise OffMedianAPIError(f"OffMedian API error ({response.status_code}): {safe_msg}")
+
+    if not (200 <= response.status_code < 300) or payload.get("ok") is not True:
+        err = payload.get("error") if isinstance(payload.get("error"), dict) else {}
+        msg = err.get("message") or payload.get("detail") or payload.get("message")
+        if isinstance(msg, str) and msg.strip():
+            safe_msg = sanitize_error_text(msg.strip(), validated_key)
+            raise OffMedianAPIError(
+                f"Unexpected API response (HTTP {response.status_code}): {safe_msg}"
+            )
+        raise OffMedianAPIError(
+            f"Unexpected API response (HTTP {response.status_code}) from OffMedian API."
+        )
 
     return payload
 
