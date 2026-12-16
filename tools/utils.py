@@ -11,7 +11,7 @@ API_BASE_URL = "https://offmedian.com/api/v1"
 REQUEST_TIMEOUT = 30
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 HANDLE_RE = re.compile(r"^[A-Za-z0-9_]{1,30}$")
-PRINTABLE_KEY_RE = re.compile(r"^[\x21-\x7E]+$")
+PRINTABLE_KEY_RE = re.compile(r"[\x21-\x7E]+")
 INVALID_KEY_MSG = (
     "Invalid OffMedian API key format (must not contain whitespace or control characters)."
 )
@@ -40,7 +40,7 @@ def validate_key_format(api_key: Any) -> str:
     raw = str(api_key or "")
     if not raw:
         raise OffMedianAPIError("OffMedian API key is missing.")
-    if not PRINTABLE_KEY_RE.match(raw):
+    if not PRINTABLE_KEY_RE.fullmatch(raw):
         raise OffMedianAPIError(INVALID_KEY_MSG)
     return raw
 
@@ -75,7 +75,7 @@ def _request_json(
     except requests.RequestException as exc:
         raise OffMedianAPIError(
             f"OffMedian request error ({type(exc).__name__})."
-        ) from exc
+        ) from None
 
     try:
         payload: Any = response.json()

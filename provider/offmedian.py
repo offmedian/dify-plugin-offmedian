@@ -24,4 +24,4 @@ class OffMedianProvider(ToolProvider):
         except OffMedianAPIError as exc:
             raise ToolProviderCredentialValidationError(
                 sanitize_error_text(str(exc), api_key)
-            ) from exc
+            ) from None
