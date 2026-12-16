@@ -71,6 +71,7 @@ def _request_json(
             params=params,
             headers=_headers(validated_key),
             timeout=timeout,
+            allow_redirects=False,
         )
     except requests.RequestException as exc:
         raise OffMedianAPIError(
@@ -114,12 +115,19 @@ def _request_json(
             f"Unexpected API response (HTTP {response.status_code}) from OffMedian API."
         )
 
+    if not isinstance(payload.get("data"), dict):
+        raise OffMedianAPIError("Invalid OffMedian API response data.")
+
     return payload
 
 
 def validate_api_key(api_key: str) -> dict[str, Any]:
     """Validate an OffMedian Bearer key against GET /api/v1/daily."""
-    return _request_json("GET", api_key, "/daily", timeout=15)
+    payload = _request_json("GET", api_key, "/daily", timeout=15)
+    data = payload["data"]
+    if "issue" not in data or not isinstance(data.get("availableDates"), list):
+        raise OffMedianAPIError("Invalid OffMedian API response data.")
+    return payload
 
 
 def normalize_handle(raw: Any) -> str:
