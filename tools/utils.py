@@ -125,8 +125,27 @@ def validate_api_key(api_key: str) -> dict[str, Any]:
     """Validate an OffMedian Bearer key against GET /api/v1/daily."""
     payload = _request_json("GET", api_key, "/daily", timeout=15)
     data = payload["data"]
-    if "issue" not in data or not isinstance(data.get("availableDates"), list):
+    available_dates = data.get("availableDates")
+    if "issue" not in data or not isinstance(available_dates, list):
         raise OffMedianAPIError("Invalid OffMedian API response data.")
+    if any(not isinstance(item, dict) for item in available_dates):
+        raise OffMedianAPIError("Invalid OffMedian API response data.")
+
+    issue = data["issue"]
+    if issue is not None:
+        if not isinstance(issue, dict):
+            raise OffMedianAPIError("Invalid OffMedian API response data.")
+        date = issue.get("date")
+        issue_number = issue.get("issueNumber")
+        if (
+            not isinstance(date, str)
+            or not date.strip()
+            or isinstance(issue_number, bool)
+            or not isinstance(issue_number, int)
+            or not isinstance(issue.get("topPosts"), list)
+            or not isinstance(issue.get("topics"), list)
+        ):
+            raise OffMedianAPIError("Invalid OffMedian API response data.")
     return payload
 
 

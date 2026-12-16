@@ -1,6 +1,6 @@
 # OffMedian Dify Plugin
 
-Official Dify tool plugin for **[OffMedian](https://offmedian.com)** — a bilingual (EN + ZH) X (Twitter) outlier radar, macro trend analytics, 9-dimensional creator directory, and daily signal digest platform.
+Dify tool plugin for **[OffMedian](https://offmedian.com)** — a bilingual (EN + ZH) X (Twitter) outlier radar, macro trend analytics, 9-dimensional creator directory, and daily signal digest platform.
 
 ## Included Tools
 
@@ -12,7 +12,7 @@ Official Dify tool plugin for **[OffMedian](https://offmedian.com)** — a bilin
 
 ## Setup & Authentication
 
-1. Install **OffMedian** from the Dify Marketplace.
+1. Package or install the plugin from [github.com/offmedian/dify-plugin-offmedian](https://github.com/offmedian/dify-plugin-offmedian) while Dify Marketplace submission ([PR #4328](https://github.com/langgenius/dify-plugins/pull/4328)) is pending review.
 2. Sign in at [https://offmedian.com/agent](https://offmedian.com/agent) and create a personal API key (`om_live_...`).
 3. Open **Authorize** on the OffMedian plugin in Dify and paste your `om_live_...` API key. Dify validates credentials against `GET https://offmedian.com/api/v1/daily`.
 
